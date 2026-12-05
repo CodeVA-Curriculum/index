@@ -59,6 +59,16 @@ export const load: PageServerLoad= async ({ locals, params, parent, url }) => {
     // Get edges based on nodes for this route
     let res = await db.select().from(schema.nodeToNodeGroup).leftJoin(schema.node, eq(schema.node.id, schema.nodeToNodeGroup.nodeId)).leftJoin(schema.nodeGroup, eq(schema.nodeGroup.id, schema.nodeToNodeGroup.groupId)).where(eq(project.id, schema.nodeToNodeGroup.projectId))
     console.log(`Found ${res.length} res in project ${project.path}`)
+
+    // use this info to put the nodes in the right order
+    for(const group of project.nodeGroups) {
+      group.nodes.sort((a,b) => {
+        const [ aObj ] = res.filter((o) => o.node.id == a.id )
+        const [ bObj ] = res.filter((o) => o.node.id == b.id)
+        return aObj.node_to_group.index - bObj.node_to_group.index
+      })
+    }
+    
     let nodes = []
     for(const r of res) {
       nodes.push(r.node.id)
@@ -78,18 +88,21 @@ export const load: PageServerLoad= async ({ locals, params, parent, url }) => {
        AND:[ { toNode: { projects: { id: project.id }}}, { fromNode: { projects: { id: project.id } } }]
       }
     })
+    
+    // build edges between nodeGroups
     for(let i=1;i<project.nodeGroups.length;i ++) {
-      const node0 = project.nodeGroups[i-1].nodes[project.nodeGroups[i-1].length-1]
+      const previousGroupNodes = project.nodeGroups[i-1].nodes
+      const node0 = previousGroupNodes[previousGroupNodes.length-1]
       const node1 = project.nodeGroups[i].nodes[0]
-      let newEdge = await db.query.edge.findFirst({
+      let [newEdge] = await db.query.edge.findMany({
         with: { toNode: true, fromNode: true},
         where: {
-          OR: [{ to: node0.id, from: node1.id}, { from: node1.id, to: node0.id}]
+          OR: [ { from: node0.id , to: node1.id}, { from: node1.id, to: node0.id} ]
         }
       })
+      console.log(newEdge.length)
       if(!newEdge) { throw new Error(`Could not find edge between ${node0.path} and ${node1.path}`)}
       edges.push(newEdge)
-      res.push(node0)
     } 
     return {
       map: {

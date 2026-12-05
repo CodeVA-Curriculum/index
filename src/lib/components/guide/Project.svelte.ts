@@ -20,7 +20,7 @@ export class Project {
   complete:boolean = $state(false)
   edges:Set = new Set() // this set references the memory locations of the edges from the global map 
   nodeMask:boolean[] = []
-  nodeGroups:Group = []
+  nodeGroups:Group[] = []
   highlighted = $state(false)
   groups:number = -1
   groupPos = $state(0)
@@ -29,6 +29,7 @@ export class Project {
   icon = $state(false)
   nextNode = $state()
   lastNode = $state()
+  width:number; height:number
   size = 0
   // need live nodes and edges before building reactive Project
   constructor(i:Input, elementsByPath:any, allEdges:Edge[]) {
@@ -76,10 +77,19 @@ export class Project {
     }
     
     // Find center
-    let { x, y } = this.findCenter()
+    let { x, y, width, height } = this.findCenter()
     this.x = x; this.y = y
+    this.width = width; this.height = height
     // console.log(`Found center for ${this.db.path} at ${x}, ${y}`)
+    console.log(this)
 
+  }
+  getEdgeOptional(edge:Edge):boolean {
+    const node1 = edge.to
+    const node2 = edge.from
+    const toGroup = this.getGroupByPath(node1.db.path)
+    const fromGroup = this.getGroupByPath(node2.db.path)
+    return toGroup.optionalNodes.has(node1.db.id) || fromGroup.optionalNodes.has(node2.db.id)
   }
   getPins():Node[2] {
     return [ this.nextNode, this.lastNode ]
@@ -96,7 +106,10 @@ export class Project {
     }
     return {
       x: minX + (maxX - minX)/2,
-      y: minY + (maxY - minY)/2
+      y: minY + (maxY - minY)/2,
+      width: Math.abs(maxX) - Math.abs(minX),
+      height: Math.abs(maxY)- Math.abs(minY),
+      
     }
   }
   getCompletePercent() {
@@ -184,6 +197,7 @@ export class Project {
   }
   toggleSelected() {
     this.selected = !this.selected
+    this.setSelect(this.selected)
   }
   setSelect(status:boolean) {
     console.log(`Setting status of project ${this.db.title} to ${status}`)
@@ -216,7 +230,7 @@ class Group {
   draw(p5, locked=false) {
     for(let i=0;i<this.edges.length;i++) {
       const e = this.edges[i]
-      e.projectDraw(p5, locked, e.optional)
+      e.projectDraw(p5, locked, e.optional, true)
     }
   }
   getNodes() {

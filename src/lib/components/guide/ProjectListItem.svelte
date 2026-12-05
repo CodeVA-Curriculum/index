@@ -16,6 +16,7 @@
 
   function toggle() {}
   let param = $derived(obj.db.path)
+  let size = $derived(obj.getNodes().length)
   let mapBase = $derived(`/learn/${obj.db.path.substring(0, obj.db.path.indexOf('/'))}`)
   let titleLink = $derived(map ? `${mapBase}?view=${param}` : `/learn/${obj.db.path}`)
 </script>
@@ -34,18 +35,18 @@
     </heading>
     <p>{obj.db.short ? obj.db.short : "No short description provided!"}</p>
     {#if "nodeGroups" in obj}
-    {#each obj.nodeGroups as group}
     <details class='nomark'>
-      <summary><Fa icon={faLocationDot} /> {group.nodes.length} tutorials</summary>
-      <ol class='nodelist'>
-        {#each group.nodes as node, i}
-        <li>
-          <CompactTutorialListItem path={'?view=' + node.db.path} node={node} optional={group.nodeMask[i]} />
-        </li>
-        {/each}
-      </ol>
+      <summary><Fa icon={faLocationDot} /> {size} tutorials</summary>
+        <ol class='nodelist'>
+          {#each obj.nodeGroups as group}
+          {#each group.nodes as node, i}
+          <li>
+            <CompactTutorialListItem path={'?view=' + node.db.path} node={node} optional={group.nodeMask[i]} />
+          </li>
+          {/each}
+          {/each}
+        </ol>
     </details>
-    {/each}
     {/if}
     <footer>
       {#if obj.locked}
@@ -67,6 +68,7 @@
   }
   article {
     margin: 0 0;
+    width: 100%;
   }
   article > p {
     margin-top: 1rem;

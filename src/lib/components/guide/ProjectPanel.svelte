@@ -34,8 +34,18 @@
         <p>{group.title.substring(1)}</p>
         {/if}
         <ol>
-          {#each group.nodes as node}
-          <li><a href="?view={node.db.path}"><span class='{node.db.status.length > 0 ? "visible" : "invisible"} check'><Fa icon={faCircleCheck} /></span>{node.db.title}</a></li>
+          {#each group.nodes as node, i}
+          <li>
+            <a href="?view={node.db.path}">
+              <span class='{node.db.status.length > 0 ? "visible" : "invisible"} check'>
+                <Fa icon={faCircleCheck} />
+              </span>
+              {node.db.title}
+            </a>
+              <span class='optional {group.optionalNodes.has(node.db.id) ? "visible" : "invisible"}'>
+                optional
+              </span>
+          </li>
           {/each}
         </ol>
       </div>
@@ -70,5 +80,12 @@
   }
   .visible {
     visibility: visible;
+  }
+  .optional {
+    background-color: whitesmoke;
+    padding: 4px 8px;
+    color: slate;
+    font-style: italic;
+    text-decoration: none;
   }
 </style>

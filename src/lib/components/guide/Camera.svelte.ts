@@ -78,8 +78,8 @@ export class Camera {
         return screenCoords
     }
     setCenter(factor:number) {
-        this.ix = this.p5.displayWidth * factor
-        this.iy = this.p5.displayHeight * 0.4
+        this.ix = this.p5.width * factor
+        this.iy = this.p5.height * 0.4
     }
 }
 

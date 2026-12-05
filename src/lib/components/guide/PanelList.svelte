@@ -6,7 +6,6 @@
   import { Node } from './Node.svelte'
   import ElementTabs from './ElementTabs.svelte'
   import DetailsIcons from './DetailsIcons.svelte'
-  import TutorialListItem from '$lib/components/guide/TutorialListItem.svelte'
   import ProjectListItem from '$lib/components/guide/ProjectListItem.svelte'
   import { onMount } from 'svelte'
   import Fa from 'svelte-fa'

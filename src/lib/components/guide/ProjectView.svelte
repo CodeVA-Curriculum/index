@@ -42,8 +42,7 @@
 
 </script>
 <div class='project-view'>
-  <aside class='has-shadow'>
-    <div class='aside-stick'>
+  <aside class='aside-stick'>
     <header>
       <details class='nomark'>
         <summary>
@@ -65,24 +64,29 @@
           <div class='btn-wrap'><a role="button" href={back}><span><Fa icon={faChevronLeft} /></span></a></div>
         {/if}
         {#if pathParam}
-        <div>
+        <div class='item-wrap'>
           <ProjectListItem obj={mapObj.elementsByPath[pathParam]} />
         </div>
         {/if}
+        {#if nextUp.length > 0}
         <div class='btn-wrap'><a role="button" disabled={nextUp.length == 0} href="?view={nextUp[0].path}"><span><Fa icon={faChevronRight} /></span></a></div>
+        {/if}
       </div>
+      {#if nextUp.length > 0}
       <h2>Next Up</h2>
       <div class='buttons'>
         {#each mapObj.projects[0].getNext(pathParam ? mapObj.elementsByPath[pathParam].db.path : "default") as res}
           <a class={res.optional ? "optional" : ""} href="?view={res.path}" role="button">{res.title}{#if res.optional}<i>(Optional)</i>{/if}</a>
         {/each}
       </div>
+      {:else}
+        <p><i>This is the last tutorial in this project!</i></p>
+      {/if}
       <div class='nodeGroups'>
         <ProjectNodeAccordion project={mapObj.projects[0]} />
       </div>
       {/await}
     </main>
-    </div>
   </aside>
   <main class='container nodeview'>
     {#if pathParam && mapObj}
@@ -101,7 +105,7 @@
   </main>
 </div>
 <style lang='scss'>
-  @import "$lib/styles/theme.scss";
+  @use "$lib/styles/theme.scss";
   nav { margin-top: 0.5rem;}
   h2 { margin-top: 3rem; }
   .container {
@@ -111,13 +115,21 @@
     border: 3px dashed black;
     margin-bottom: 1rem;
     display: flex;
-    align-items: stretch;
-    &  * { display: flex; flex: 1; margin: 0; padding: 0; }
+    &  * {
+      display: flex;
+      flex: 1 0;
+      margin: 0;
+      padding: 0;
+    }
     .btn-wrap {
       flex: 0 1;
     }
+    .item-wrap {
+      z-index: -99;
+    }
     a {
-      color: $text;
+      z-index: 99;
+      color: theme.$text;
       margin: 0;
       align-items: center;
       padding: 12px;
@@ -131,7 +143,7 @@
     gap: 12px;
     & > .optional {
       background-color: whitesmoke;
-      color: $text;
+      color: theme.$text;
       border: 3px dashed black;
     }
   }
@@ -148,14 +160,15 @@
     top: 0;
     position: sticky;
     overflow-y: scroll;
+    display: flex;
+    flex-direction: column;
     padding: 1rem;     
-    height: 100vh;
   }
   aside {
-    border: 1px solid whitesmoke;
+    border: 4px solid whitesmoke;
     position: relative;
-    width: 24rem;
-    height: 100%;
+    min-width: 512px;
+    height: 100vh;
   }
   details.nomark > summary::after {
     display: none;
@@ -163,7 +176,7 @@
   .description { margin-top: 1rem; }
   a.optional {
     background-color: white;
-    border: 3px dashed black;
+    border: 3px dashed theme.$text;
     i {
       padding-left: 0.5rem;
     }
@@ -171,5 +184,8 @@
   hr { margin-bottom: 4rem; }
   .nodeview {
     padding: 0 4rem;
+  }
+  .nodeGroups {
+    margin: 1rem 0;
   }
 </style>

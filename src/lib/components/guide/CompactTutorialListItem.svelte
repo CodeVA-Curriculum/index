@@ -9,9 +9,7 @@
 <span class='compact-item {{ italic: node.optional }}'>
   <span class='check {{ show: node.complete }}'><Fa icon={faSquareCheck} /></span>
   <a href={path ? path : '/learn/' + node.db.path}>{node.db.title}</a>
-  {#if optional}
-    <span class='optional'>optional</span>
-  {/if}
+    <span class='optional'>{String(optional)}</span>
 </span>
 
 <style lang='scss'>

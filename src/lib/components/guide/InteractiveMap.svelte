@@ -10,7 +10,6 @@
   import type { Project } from './Project.svelte'
   import { Cursor } from './Cursor.svelte'
   import { Camera } from './Camera.svelte'
-  import { onDestroy } from 'svelte'
 
 
   // let selected = $derived(page.url.searchParams.getAll('select'))
@@ -47,7 +46,7 @@
     untrack(() => {
       const el = map.elementsByPath[view]
       if(camera && el) {
-        camera.setCenter(0.6)
+        camera.setCenter(width > -1 ? 0.5 : 0.6)
         const location = camera.getScreenCoords({x: el.x, y: el.y})
         camera.moveCenterTo(location.x, location.y)
         let z = el.nodeGroups ? 0.25 : 1
@@ -143,10 +142,10 @@
           })
         }
         for(const project of projects) {
-          project.draw(p5)
           if(project.highlighted) {
             pins = project.getPins()
           }
+          project.draw(p5)
         }
 
         let pastStroke = p5.strokeWeight(8)
@@ -234,7 +233,9 @@
 </script>
 
 <div class='interactive-map'>
+  <div class='map-wrap'>
   <P5 bind:this={instance} sketch={sketch} />
+  </div>
   {#if legend}
   <Legend />
   {/if}
@@ -249,17 +250,12 @@
     </ul>
   </div>
 </div>
+
 <style lang='scss'>
   @use "$lib/styles/theme.scss";
   .debug { position: absolute; right: 2rem; display: none; }
-  .interactive-map {
-    display: flex;
-    flex-direction: column;
-    // padding-top: 5rem;
-    // padding-left: 40%;
-    height: 100%;
-    // overflow-y: hidden;
-    // overflow-x: hidden;
+  .map-wrap {
+    overflow-y: hidden;    
   }
 </style>
 

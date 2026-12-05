@@ -77,8 +77,9 @@ async function update() {
     margin: 0.5rem 0;
     display: flex;
     flex-direction: row;
+    gap: 4px;
     & > * {
-      margin: 0 0.5rem;
+      margin: 0;
       display: flex;
       flex: 0 1;
       flex-direction: row;
@@ -94,7 +95,7 @@ async function update() {
   }
   .mark {
     margin: 0;
-    margin-right: 1rem;
+    margin-right: 8px;
     min-width: fit-content;
     max-width: fit-content;
     padding: 8px 12px;

@@ -9,6 +9,7 @@
 
   let { data } = $props()
   let nodeObj:Node = data.node ?  new Node(data.node) : null
+  // let mapObj:Map = data.map ? new Map(data.map) : null
 
 </script>
 <div class='element'>

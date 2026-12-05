@@ -52,21 +52,19 @@ export class Edge {
 
 
   }
+  drawEdge(p5, color) {
+    p5.push()
+    p5.stroke(color)
+    p5.bezier(this.points.p0.x, this.points.p0.y,this.points.p1.x, this.points.p1.y,this.points.p2.x, this.points.p2.y, this.points.p3.x, this.points.p3.y)
+    p5.pop()
+  }
   draw(p5, config={
     arrow: true,
     hovering: false
   }) {
     this.tick++
-    p5.push()
-    p5.stroke(this.to.locked || this.from.locked ? 200 : 0)
-    if(this.highlighted) {
-      p5.stroke(HIGHLIGHT_COLOR)
-    }
-    p5.bezier(this.points.p0.x, this.points.p0.y,this.points.p1.x, this.points.p1.y,this.points.p2.x, this.points.p2.y, this.points.p3.x, this.points.p3.y)
-    p5.pop()
-    // p5.image(this.highlighted?  this.highlight: this.shape, this.x, this.y)
-
     // Draw arrows if one of connected nodes is selected
+    this.drawEdge(p5, 0)
     if((!this.to.selected && !this.from.selected) || !config.arrow) { return }
 
     const offset = Math.sin((this.tick % 400)/25) * 10
@@ -103,20 +101,21 @@ export class Edge {
   debug(p5){
     p5.text(this.db.uid, this.cx,  this.cy)
   }
-  projectDraw(p5, locked=false, optional=false) {
+  projectDraw(p5, locked=false, optional=false, highlight=true) {
     const status = !locked ? 'unlocked': 'locked'
-    if(this.highlighted) {
     p5.push()
-    p5.stroke(HIGHLIGHT_COLOR)
+    if(highlight) {
+      p5.stroke(HIGHLIGHT_COLOR)
+    }
     p5.strokeWeight(STROKE_WEIGHT * SELECT_FACTOR)
     p5.fill('transparent')
     if(optional) {
       this.drawOptionEdge(p5)
     } else {
-      this.draw(p5, locked)
+      const color = locked ? 200 : 0
+      this.drawEdge(p5, highlight ? HIGHLIGHT_COLOR : color)
     }
     p5.pop()
-    }
   }
   drawOptionEdge(p5) {
     let t = 0.1
