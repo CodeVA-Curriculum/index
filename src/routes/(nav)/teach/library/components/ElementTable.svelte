@@ -146,7 +146,7 @@
     <th scope="col">Grades</th>
     <th class='title' scope="col">Title</th>
     <th scope="col">Type</th>
-    <th scope="col">Subjects (CS+)</th>
+    <th scope="col" class='nowrap'>Subjects (CS+)</th>
     <th class='tags' scope="col">Tags</th>
   </tr>
 </thead>
@@ -174,7 +174,7 @@
     <tr onclick={() => sel(i)}>
       <td ><Pill style={getGradeStyle(el) + ' medium'}>{el.gradesAbbr}</Pill></td>
       <td class=''>{#if el.locked}<span class='picon'><Fa icon={faBoltLightning} /></span>{/if}{el.title}</td>
-      <td>{el.types[0].title}</td>
+      <td class='nowrap'>{el.types[0].title}</td>
       <td class='tags'>
         <div>
           {#if el.subjects.length < 5}
@@ -308,5 +308,8 @@
     font-size: 12pt;
     padding: .5rem .5rem;
     padding-left: 1rem;
+  }
+  .nowrap {
+    white-space: nowrap;
   }
 </style>

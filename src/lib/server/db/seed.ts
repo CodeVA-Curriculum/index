@@ -68,11 +68,12 @@ async function main() {
       short: el.short,
       long: el.long,
       content: el.content,
-      link: el.links ? el.links.drive : null,
+      link: el.link ? el.link : el.links ? el.links.drive : null,
       gradesAbbr: el.grades,
       path: path.replace("static/library/", ''),
       standardsAbrr: el.standards,
       hidden: el.hidden? true : false,
+      file: el.file,
       materials: el.materials? el.materials : JSON.stringify([]),
       image: img ? img : el.image ? '/images/' + el.image : '/images/default-thumbnail.png'
     }).returning({ id: schema.element.id }))[0] as any

@@ -320,6 +320,7 @@
         flex-wrap: wrap;
         background-color: whitesmoke;
         margin-right: 12px;
+        margin-bottom: 12px;
         padding: 8px;
         gap: 4px;
     }

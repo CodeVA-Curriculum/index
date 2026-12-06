@@ -72,16 +72,18 @@
         <div class='btn-wrap'><a role="button" disabled={nextUp.length == 0} href="?view={nextUp[0].path}"><span><Fa icon={faChevronRight} /></span></a></div>
         {/if}
       </div>
-      {#if nextUp.length > 0}
-      <h2>Next Up</h2>
-      <div class='buttons'>
-        {#each mapObj.projects[0].getNext(pathParam ? mapObj.elementsByPath[pathParam].db.path : "default") as res}
-          <a class={res.optional ? "optional" : ""} href="?view={res.path}" role="button">{res.title}{#if res.optional}<i>(Optional)</i>{/if}</a>
-        {/each}
+      <div class='next-buttons'>
+        {#if nextUp.length > 0}
+        <h2>Next Up</h2>
+        <div class='buttons'>
+          {#each mapObj.projects[0].getNext(pathParam ? mapObj.elementsByPath[pathParam].db.path : "default") as res}
+            <a class={res.optional ? "optional" : ""} href="?view={res.path}" role="button">{res.title}{#if res.optional}<i>(Optional)</i>{/if}</a>
+          {/each}
+        </div>
+        {:else}
+          <p><i>This is the last tutorial in this project!</i></p>
+        {/if}
       </div>
-      {:else}
-        <p><i>This is the last tutorial in this project!</i></p>
-      {/if}
       <div class='nodeGroups'>
         <ProjectNodeAccordion project={mapObj.projects[0]} />
       </div>
@@ -167,7 +169,7 @@
   aside {
     border: 4px solid whitesmoke;
     position: relative;
-    min-width: 512px;
+    width: 648px;
     height: 100vh;
   }
   details.nomark > summary::after {
@@ -187,5 +189,8 @@
   }
   .nodeGroups {
     margin: 1rem 0;
+  }
+  .next-buttons {
+    margin-bottom: 2rem;
   }
 </style>

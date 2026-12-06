@@ -59,6 +59,12 @@ export async function fileToElementObj(path:string):Promise<any> {
     // console.log(frontmatter)
     if(frontmatter && frontmatter.grades) { frontmatter.grades = String(frontmatter.grades)}
 
+    // frontmatter.file
+    if(frontmatter.file) {
+      frontmatter.file = frontmatter.file.replace('./', path.substring(0,path.lastIndexOf('/')).replace('static', '')+"/")
+      console.log("FOUND FILE", frontmatter.file)
+    }
+    
     // if(path.includes('library')) {
     //   frontmatter.materials = frontmatter.materials == undefined ? [] : frontmatter.materials
     //   for(let i=0;i<frontmatter.materials.length;i++) {

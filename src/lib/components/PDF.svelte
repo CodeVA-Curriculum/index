@@ -1,5 +1,6 @@
 <script lang='ts'>
   let { url } = $props()
+  console.log("Embedded PDF", url)
 </script>
 
 <svelte:options customElement={{
@@ -21,8 +22,14 @@
 <style lang='scss'>
   object, embed {
     width: 100%;
+    height: 100%;
   }
   .doc-wrap {
-    margin: 2rem 0;
+    height: 100%;
+    width: 100%;
+  }
+  .pdf-viewer {
+    height: 100%;
+    width: 100%;
   }
 </style>

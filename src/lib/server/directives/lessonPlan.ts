@@ -15,24 +15,26 @@ export function lessonPlan(tree, path, frontmatter) {
           trailIndex = index
         }
     })
-    if(!trailIndex || !leadIndex) { throw new Error(`Lesson at ${path} did not label its outline correctly.`)}
-    visit(tree, function (node, index, parent) {
-      const inRange = index > leadIndex && index < trailIndex
-      if(node.tagName == 'table' && inRange) {
-        node.properties.className = 'outline'
-      }
-      if(node.tagName == 'tbody' && parent.properties.className == 'outline') {
-        for(const child of node.children.filter((o) => o.type == 'element')) {
-          for(let i=child.children.length-1;i>-1;i--) {
-            if(child.children[i].tagName == 'td' && child.children[i].children.length > 0 && child.children.length - i < 3) {
-              // child.children[i].properties.className = 'note';
-              child.children[i].children = [ h(`div.note`, child.children[i].children)]
-              break
+    if(trailIndex || leadIndex) { 
+      console.log("Document is a lesson plan")
+      visit(tree, function (node, index, parent) {
+        const inRange = index > leadIndex && index < trailIndex
+        if(node.tagName == 'table' && inRange) {
+          node.properties.className = 'outline'
+        }
+        if(node.tagName == 'tbody' && parent.properties.className == 'outline') {
+          for(const child of node.children.filter((o) => o.type == 'element')) {
+            for(let i=child.children.length-1;i>-1;i--) {
+              if(child.children[i].tagName == 'td' && child.children[i].children.length > 0 && child.children.length - i < 3) {
+                // child.children[i].properties.className = 'note';
+                child.children[i].children = [ h(`div.note`, child.children[i].children)]
+                break
+              }
             }
           }
         }
-      }
-    })
+      })
+    }
  
 }
 

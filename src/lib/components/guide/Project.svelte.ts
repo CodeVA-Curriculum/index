@@ -175,11 +175,28 @@ export class Project {
   }
   getNext(path = "default") {
     if(path == "default") { return [ ...this.nodeGroups[0].getNext(path) ] }
-    return this.getGroupByPath(path).getNext(path)
+    const group = this.getGroupByPath(path)
+    const res = group.getNext(path)
+    if(res && res.length > 0) {
+      return res
+    } else {
+      const groupIndex = this.nodeGroups.findIndex((g) => g.title == group.title) + 1
+      const nextNodes = groupIndex < this.nodeGroups.length ? this.nodeGroups[groupIndex].getNext() : []
+      return nextNodes
+    }
   }
   getPrevious(path="default") {
     if(path=="default") { return null}
-    return this.getGroupByPath(path).getPrevious(path)
+    const group = this.getGroupByPath(path)
+    const res = group.getPrevious(path)
+    if(res) {
+      return res
+    } else {
+      const groupIndex = this.nodeGroups.findIndex((g) => g.title == group.title) - 1
+      const prevGroup = groupIndex >= 0 ? this.nodeGroups[groupIndex] : this.nodeGroups[0]
+      const lastIndex = prevGroup.nodes.length - 1
+      return groupIndex >= 0 ? prevGroup.nodes[lastIndex].db.path : null
+    }
   }
   getGroupByPath(path:string) {
     return this.nodeGroups[this.groupsPathMap[path]]
@@ -264,16 +281,17 @@ class Group {
     if(path == "default") { return [ {
       path: this.nodes[0].db.path,
       title: this.nodes[0].db.title,
-      optional: this.nodeMask[0]
+      optional: this.optionalNodes.has(this.nodes[0].db.id)
     } ] }
     let pos = this.nodes.findIndex((n) => n.db.path == path)
     for(let i=pos+1;i<this.nodes.length;i++) {
+      const status = this.optionalNodes.has(this.nodes[i].db.id)
       s.push({
         path: this.nodes[i].db.path,
         title: this.nodes[i].db.title,
-        optional: this.nodeMask[i]
+        optional: status
       })
-      if(!this.nodeMask[i]) {
+      if(!status) {
         break
       }
     }
@@ -281,20 +299,12 @@ class Group {
   }
   getPrevious(path = "default") {
     let s = []
-    if(path == "default") { return [] }
+    if(path == "default") { return null }
     let pos = this.nodes.findIndex((n) => n.db.path == path)
-    for(let i=pos-2; i<this.nodes.length&&i>=0;i++) {
-      s.push({
-        path: this.nodes[i].db.path,
-        title: this.nodes[i].db.title,
-        optional: this.nodeMask[i]
-      })
-      if(!this.nodeMask[i]) {
-        break
-      }
+    if(pos > 0) { return this.nodes[pos-1].db.path } else {
+      // the node is the first one in the group
+      return null
     }
-    const res = s.filter((o) => !o.optional)
-    return res.length >= 1 ? res[0].path : null
   }
   addEdges(edges:Edge[], order:object, elementsByPath:any) {
     // TODO: Find the edge between each consecutive node in `this.nodes` and add it to `this.edges`

@@ -1,6 +1,8 @@
 <script lang='ts'>
-  import MarkdownLesson from '$lib/components/MarkdownLesson.svelte'
+  import License from '$lib/components/License.svelte'
+ import MarkdownLesson from '$lib/components/MarkdownLesson.svelte'
   import GDoc from '$lib/components/GDoc.svelte'
+  import PDF from '$lib/components/PDF.svelte'
   import ElementTable from '../../components/ElementTable.svelte'
   import PremiumCallout from '$lib/components/PremiumCallout.svelte'
   import { faBoltLightning, faUpRightFromSquare } from '@fortawesome/free-solid-svg-icons'
@@ -25,6 +27,7 @@
   const showThumbnail = true
 
   let view = $state(data.element)
+  console.log(data.element)
 
   $effect(() => {
     let p = page.url.searchParams.get('view')
@@ -49,6 +52,13 @@
 {:else}
     {#if obj.link}
       <GDoc url={obj.link} />
+    {:else if obj.file}
+      <div class='file'>
+        <PDF url={obj.file} />
+        <div class='lisc-wrap'>
+        <License element={obj} />
+        </div>
+      </div>
     {:else}
     <div class='doc'>
       <MarkdownLesson obj={obj} />
@@ -161,10 +171,16 @@
     flex: 1 1;
     min-width: 586px;
   }
+  .file {
+    flex: 2 1;
+    overflow-y: scroll;
+    height: calc(100vh - 4rem);
+  }
   .doc {
     background-color: whitesmoke;
     padding: 4rem;
     overflow-y: scroll;
+    height: calc(100vh - 4rem);
     flex: 2 1;
   }
   object, embed {
@@ -234,5 +250,9 @@
   h3 {
     font-size: 18pt;
     font-weight: normal;
+  }
+  .lisc-wrap {
+    margin-bottom: 3rem;
+    margin-right: 3rem;
   }
 </style>

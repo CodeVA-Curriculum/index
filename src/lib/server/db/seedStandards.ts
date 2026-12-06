@@ -22,8 +22,6 @@ export async function seedStandards(db:any, schema:any, subjects:any[]) {
     let subj = obj.id.substring(obj.id.indexOf('.')+1)
     subj = subj.substring(0, subj.indexOf('.'))
     let gr = obj.id.substring(0, obj.id.indexOf('.'))
-    console.log(obj.id)
-    console.log(subj)
     const rSubj = await db.select().from(schema.subject).where(eq(schema.subject.abbr, subj == 'CS24' ? 'CS' : subj))
     if(rSubj.length == 0 ) { throw new Error("wat")}
     const g = await db.select().from(schema.grade).where(eq(schema.grade.abbr, gr))
