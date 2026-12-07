@@ -60,6 +60,8 @@ export const load: PageServerLoad= async ({ locals, params, parent, url }) => {
     let res = await db.select().from(schema.nodeToNodeGroup).leftJoin(schema.node, eq(schema.node.id, schema.nodeToNodeGroup.nodeId)).leftJoin(schema.nodeGroup, eq(schema.nodeGroup.id, schema.nodeToNodeGroup.groupId)).where(eq(project.id, schema.nodeToNodeGroup.projectId))
     console.log(`Found ${res.length} res in project ${project.path}`)
 
+    console.log(res)
+
     // use this info to put the nodes in the right order
     for(const group of project.nodeGroups) {
       group.nodes.sort((a,b) => {
@@ -90,6 +92,7 @@ export const load: PageServerLoad= async ({ locals, params, parent, url }) => {
     })
     
     // build edges between nodeGroups
+
     for(let i=1;i<project.nodeGroups.length;i ++) {
       const previousGroupNodes = project.nodeGroups[i-1].nodes
       const node0 = previousGroupNodes[previousGroupNodes.length-1]
@@ -100,9 +103,9 @@ export const load: PageServerLoad= async ({ locals, params, parent, url }) => {
           OR: [ { from: node0.id , to: node1.id}, { from: node1.id, to: node0.id} ]
         }
       })
-      console.log(newEdge.length)
-      if(!newEdge) { throw new Error(`Could not find edge between ${node0.path} and ${node1.path}`)}
+      if(!newEdge) { console.log(`Could not make edge between ${node0.path} and ${node1.path}`)} else {
       edges.push(newEdge)
+      }
     } 
     return {
       map: {

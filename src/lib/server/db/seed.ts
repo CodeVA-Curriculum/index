@@ -103,7 +103,7 @@ async function main() {
       })
     }
     if(!el.gradesAbbr) {
-      console.log("Updating gradesAbbr for", el.path)
+      // console.log("Updating gradesAbbr for", el.path)
       await db.update(schema.element)
       .set({ gradesAbbr: getDashNotation(inheritedGrades) })
       .where(eq(schema.element.id, el.id));
@@ -115,7 +115,7 @@ async function main() {
     for(const a of audienceRows) {
       audienceByTitle[a.title] = a
     }
-    console.log("Inheriting audiences for " + path)
+    // console.log("Inheriting audiences for " + path)
     el.audiences = inherit(el, 'audiences', path, elsByPath)
     // I truly have no idea why this is necessary. Sometimes we end up with the audiences as
     // an array instead of as a string to split and I have no idea why.

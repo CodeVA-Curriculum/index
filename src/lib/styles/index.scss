@@ -100,11 +100,14 @@ pre.visible { display: block; }
   }
   .boxed > .quicktake > .children {
     margin-top: 1rem;
-    &::before {
-      content: "Quick Take";
-      position: relative;
-      top: -1rem;
-      font-weight: bold;
-    }
+    /* &::before { */
+      /* content: "Quick Take"; */
+      /* position: relative; */
+      /* top: -1rem; */
+      /* font-weight: bold; */
+    /* } */
   }
+}
+.markdown-lesson {
+  h2 { font-size: 24pt; }
 }

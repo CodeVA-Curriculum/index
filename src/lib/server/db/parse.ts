@@ -19,6 +19,7 @@ import YAML from 'yaml'
 import { img, practice, quick_take, prompt } from '$lib/utils'
 import remarkDirective from 'remark-directive'
 import remarkDirectiveRehype from 'remark-directive-rehype'
+import rehypeRaw from 'rehype-raw'
 
 
 export async function fileToElementObj(path:string):Promise<any> {
@@ -36,8 +37,11 @@ export async function fileToElementObj(path:string):Promise<any> {
     .use(remarkGfm)
     .use(remarkDirective)
     .use(remarkDirectiveRehype)
-    .use(remarkRehype)
+    .use(remarkRehype, {
+      allowDangerousHtml: true
+    })
     .use(rehypeHighlight)
+    .use(rehypeRaw)
     .use(() => (tree:any) =>{
       img(tree, path)
       qt = quick_take(tree, path)
@@ -62,17 +66,16 @@ export async function fileToElementObj(path:string):Promise<any> {
     // frontmatter.file
     if(frontmatter.file) {
       frontmatter.file = frontmatter.file.replace('./', path.substring(0,path.lastIndexOf('/')).replace('static', '')+"/")
-      console.log("FOUND FILE", frontmatter.file)
     }
     
-    // if(path.includes('library')) {
-    //   frontmatter.materials = frontmatter.materials == undefined ? [] : frontmatter.materials
-    //   for(let i=0;i<frontmatter.materials.length;i++) {
-    //     const m = frontmatter.materials[i].replace('./', path.substring(0, path.lastIndexOf('/')+1)).replace('static', '')
-    //     frontmatter.materials[i] = m
-    //   }
-    //   frontmatter.materials = JSON.stringify(frontmatter.materials)
-    // }
+    if(path.includes('library')) {
+      frontmatter.materials = frontmatter.materials == undefined ? [] : frontmatter.materials
+      for(let i=0;i<frontmatter.materials.length;i++) {
+        const m = frontmatter.materials[i].replace('./', path.substring(0, path.lastIndexOf('/')+1)).replace('static', '')
+        frontmatter.materials[i] = m
+      }
+      frontmatter.materials = JSON.stringify(frontmatter.materials)
+    }
     return {
       ...frontmatter,
       hidden: path.includes('.meta.md'),

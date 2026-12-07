@@ -19,6 +19,7 @@
     }
     let childElems:HTMLElement[] = $state([])
     onMount(() => {
+      console.log(src)
       for(let i=0;i<tabList.length;i++) {
           let el = document.getElementById(tabList[i]) as HTMLElement
           if(!el) { console.log(`Could not find code tab for ${tabList[i]} in element ${name}`)}

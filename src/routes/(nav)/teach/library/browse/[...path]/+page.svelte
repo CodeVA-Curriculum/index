@@ -24,7 +24,7 @@
     return "X"
   }
   const materials = JSON.parse(data.element.materials)
-  const showThumbnail = true
+  const showThumbnail = false
 
   let view = $state(data.element)
   console.log(data.element)
@@ -82,7 +82,8 @@
       {#if showThumbnail}
       <img class='thumbnail' src={data.element.image} />
       {/if}
-      <h1>{#if locked}<span><Fa icon={faBoltLightning} size="1.5" /></span>{/if}{data.element.title}</h1>
+      <h1 class='title'>{#if locked}<span><Fa icon={faBoltLightning} size="1.5" /></span>{/if}{data.element.title}</h1>
+      <p class='subtitle'>by {data.element.authors}</p>
       <div class='stats'>
         <div><span>Grades:</span><Pill style={getGradeStyle(data.element) + " medium"}>{data.element.gradesAbbr}</Pill></div>
       <div><span>Subjects:</span><div class='tags'>{#each data.element.subjects as subj, i}<span class='tag'>{subj.abbr}</span>{/each}</div></div>
@@ -254,5 +255,8 @@
   .lisc-wrap {
     margin-bottom: 3rem;
     margin-right: 3rem;
+  }
+  header .title {
+    font-size: 28pt;
   }
 </style>

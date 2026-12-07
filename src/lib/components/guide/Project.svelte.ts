@@ -180,8 +180,13 @@ export class Project {
     if(res && res.length > 0) {
       return res
     } else {
-      const groupIndex = this.nodeGroups.findIndex((g) => g.title == group.title) + 1
-      const nextNodes = groupIndex < this.nodeGroups.length ? this.nodeGroups[groupIndex].getNext() : []
+      // the next node is in a subsequent group
+      const otherGroups = this.nodeGroups.filter((g) => g.title != group.title)
+      let nextNodes = []
+      for(const g of otherGroups) {
+        let n = g.getNext()
+        nextNodes = [...nextNodes, ...n]
+      }
       return nextNodes
     }
   }
@@ -278,11 +283,27 @@ class Group {
   }
   getNext(path = "default") {
     let s = []
-    if(path == "default") { return [ {
-      path: this.nodes[0].db.path,
-      title: this.nodes[0].db.title,
-      optional: this.optionalNodes.has(this.nodes[0].db.id)
-    } ] }
+    let searchPath = path
+    if(searchPath == "default") {
+        let result = [ {
+        path: this.nodes[0].db.path,
+        title: this.nodes[0].db.title,
+        optional: this.optionalNodes.has(this.nodes[0].db.id)
+      } ]
+      if(result[0].optional) {
+        for(let i=1;i<this.nodes.length;i++) {
+          result.push({
+            path: this.nodes[i].path,
+            title: this.nodes[i].db.title,
+            optional: this.optionalNodes.has(this.nodes[i].db.id)
+          })
+          if(this.optionalNodes.has(this.nodes[0].db.id)) {
+            break
+          }
+        }
+      }
+      return result
+    }
     let pos = this.nodes.findIndex((n) => n.db.path == path)
     for(let i=pos+1;i<this.nodes.length;i++) {
       const status = this.optionalNodes.has(this.nodes[i].db.id)

@@ -6,7 +6,7 @@
     shadow: 'none'
 }} />
 
-<div class='has-shadow {boxed? "boxed":""}'>
+<div class='{boxed? "boxed":""}'>
   <div class='quicktake'>
   {@html content}
   </div>

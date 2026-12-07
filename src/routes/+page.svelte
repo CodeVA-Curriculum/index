@@ -14,11 +14,6 @@
       <a href="/learn" role="button">Explore Coding Resources <span><Fa icon={faArrowRight} /></span></a>
       <a href="/teach/library" role="button">Browse the Lesson Library <span><Fa icon={faArrowRight} /></span></a>
     </div>
-    <div>
-      <Video id='14I8C6FKINQ' />
-    </div>
-  </section>
-  <section class='is-half video'>
   </section>
 </div>
 
@@ -28,5 +23,10 @@
     margin: 12px 0;
     text-align: left;
     span { float: right; }
+  }
+  section {
+    max-width: 786px;
+    margin: auto;
+    margin-top: 4rem;
   }
 </style>

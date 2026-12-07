@@ -36,7 +36,9 @@ export function codeAndImage(tree, path) {
             node.properties.tabs = JSON.stringify(tabTitles)
             let temp = path.substring("static/trail-guides/".length)
             const guideTitle = temp.substring(0, temp.indexOf("/"))
-            node.properties.src = "/images/"+guideTitle+"/"+node.properties.src
+            if(node.properties.src) {
+                node.properties.src = "/images/"+guideTitle+"/"+node.properties.src
+            }
         }
     })
 }

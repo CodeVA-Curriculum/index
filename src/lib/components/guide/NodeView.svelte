@@ -22,8 +22,6 @@
   </header>
   {#if obj.db.quickTake && obj.db.quickTake.length > 0}
   <QuickTake boxed content={obj.db.quickTake} />
-  {:else}
-  <p><i>We haven't written a quick take for this tutorial yet. Check back soon!</i></p>
   {/if}
   <hr>
   <main>
@@ -34,13 +32,15 @@
 </div>
 <style lang='scss'>
   main {
-    margin-top: 8rem;
+    margin-top: 4rem;
+    max-width: 786px;
   }
   .info > p {
     margin-top: 1rem;
   }
   .nodeview{
-    width: 100%;
+    margin: 0 auto;
+    margin-left: 0;
   }
   .nodeview > header {
     margin-top: 3rem;

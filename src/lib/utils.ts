@@ -239,7 +239,7 @@ export function quick_take(tree:any, path:string):string {
             //    , 
             // ])
             // el.properties.src = node.properties.src
-            console.log("found quick take!", node.properties.src)
+            // console.log("found quick take!", node.properties.src)
             if(node.properties.src) {
                 let temp = path.substring("static/trail-guides/".length)
                 const guideTitle = temp.substring(0, temp.indexOf("/"))

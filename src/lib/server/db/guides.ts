@@ -115,12 +115,11 @@ export async function seedGuides(db:any, schema:any) {
     let aliasToLastNode = {}
     for(const group of groups) {
       const nodeList = project.nodes[group.alias]
-      console.log(nodeList)
       let { unprocessed, lastNode} = await groupNodes(db, group, project, nodeList, pathStem)
       aliasToLastNode[group.alias] = lastNode.id
       toProcess.push( { data: unprocessed, alias: group.alias })
     }
-    // Create associations between edges and first edges of node_groups
+    // Create associations between groups and first nodes of node_groups
     for(const o of toProcess) {
       await db.insert(schema.nodeToNodeGroup).values({
         nodeId: aliasToLastNode[o.alias],
