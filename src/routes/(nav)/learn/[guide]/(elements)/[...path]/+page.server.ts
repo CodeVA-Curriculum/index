@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import { getProjectRelations } from '$lib/server/db'
+import { getProjectRelations, getNodeRelations } from '$lib/server/db'
 import { db, nodeRelations } from '$lib/server/db/index'
 import { eq, and, inArray } from 'drizzle-orm'
 import * as schema from '$lib/server/db/schema'
@@ -15,7 +15,7 @@ export const load: PageServerLoad= async ({ locals, params, parent, url }) => {
   }
   let results = []
   let elType:string
-  if(params.path.includes("projects")) {
+  if(params.path.includes("projects") && params.path.includes('index.md')) {
     // search for a project
     // results = await db.select().from(schema.project).where(and(
     //   eq(schema.project.guide, guide.id),
@@ -60,7 +60,6 @@ export const load: PageServerLoad= async ({ locals, params, parent, url }) => {
     let res = await db.select().from(schema.nodeToNodeGroup).leftJoin(schema.node, eq(schema.node.id, schema.nodeToNodeGroup.nodeId)).leftJoin(schema.nodeGroup, eq(schema.nodeGroup.id, schema.nodeToNodeGroup.groupId)).where(eq(project.id, schema.nodeToNodeGroup.projectId))
     console.log(`Found ${res.length} res in project ${project.path}`)
 
-    console.log(res)
 
     // use this info to put the nodes in the right order
     for(const group of project.nodeGroups) {
@@ -76,7 +75,7 @@ export const load: PageServerLoad= async ({ locals, params, parent, url }) => {
       nodes.push(r.node.id)
     }
     nodes = await db.query.node.findMany({
-      with: nodeRelations,
+      with: getNodeRelations(locals.user?.id),
       where: {
         id: { in: nodes }
       }

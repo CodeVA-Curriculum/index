@@ -27,7 +27,7 @@
   </button>
   <article class='center'>
       <div class='thumbnail'>
-        <img src={objs[index].image} />
+        <img width=0 src={objs[index].image} />
       </div>
       <a role="button" href={"/teach/library/browse/" + objs[index].path} target="_blank">View Details</a>
   </article>
@@ -41,10 +41,11 @@
     overflow: hidden;
     max-width: 24rem;
     min-width: 12rem;
-    aspect-ratio: 850 / 1100;
   }
   .thumbnail > img {
     object-fit: cover;
+    width: auto;
+    aspect-ratio: 850 / 1100;
   }
   .card-title {
     font-family: theme.$title-font;

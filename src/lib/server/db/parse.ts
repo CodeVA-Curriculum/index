@@ -4,6 +4,7 @@ import { getDbStandardsFromAbbrList } from '$lib/server/db'
 import { globby } from 'globby'
 import rehypeHighlight from 'rehype-highlight'
 import { codeAndImage } from '$lib/server/directives/codeAndImage'
+import { codeAndTerminal } from '$lib/server/directives/codeAndTerminal'
 import { supporterCallout } from '$lib/server/directives/supporter.ts'
 import { embeddedPDFs } from '$lib/server/directives/embeddedPDFs'
 import { lessonPlan } from '$lib/server/directives/lessonPlan'
@@ -16,7 +17,7 @@ import rehypeFormat from 'rehype-format'
 import remarkGfm from 'remark-gfm'
 import { read } from 'to-vfile'
 import YAML from 'yaml'
-import { img, practice, quick_take, prompt } from '$lib/utils'
+import { a, img, practice, quick_take, prompt, wrapSections } from '$lib/utils'
 import remarkDirective from 'remark-directive'
 import remarkDirectiveRehype from 'remark-directive-rehype'
 import rehypeRaw from 'rehype-raw'
@@ -43,13 +44,15 @@ export async function fileToElementObj(path:string):Promise<any> {
     .use(rehypeHighlight)
     .use(rehypeRaw)
     .use(() => (tree:any) =>{
-      img(tree, path)
       qt = quick_take(tree, path)
+      img(tree, path)
+      a(tree, path)
       const q = practice(tree, path)
       qs.push(...q)
       const p = prompt(tree, path)
       ps.push(...p)
       codeAndImage(tree, path)
+      codeAndTerminal(tree, path)
       embeddedPDFs(tree, path)
       downloadLink(tree,path)
       supporterCallout(tree, path)

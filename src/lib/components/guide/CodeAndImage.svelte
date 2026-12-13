@@ -10,7 +10,7 @@
     let selected = $state(0)
     let tabList = $derived.by(() => JSON.parse(tabs) )
     function changeTab(i:number) {
-        console.log("changing tabs...")
+        // console.log("changing tabs...")
         childElems[selected].classList.remove('visible')
         childElems[selected].classList.add('hidden')
         selected = i
@@ -19,7 +19,7 @@
     }
     let childElems:HTMLElement[] = $state([])
     onMount(() => {
-      console.log(src)
+      // console.log(src)
       for(let i=0;i<tabList.length;i++) {
           let el = document.getElementById(tabList[i]) as HTMLElement
           if(!el) { console.log(`Could not find code tab for ${tabList[i]} in element ${name}`)}
@@ -50,7 +50,7 @@
               {/if}
             </ul>
           </nav>
-          <div role="tabs">
+          <div class='tabs' role="tabs">
             <slot />
           </div>
         </div>
@@ -74,6 +74,9 @@
   }  
   .code {
     flex: 1 1;
+  }
+  .tabs{
+    height: 100%;
   }
   .image { flex: 1; }
   [role="tab-control"] {

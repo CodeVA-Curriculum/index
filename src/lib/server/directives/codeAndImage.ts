@@ -1,4 +1,5 @@
 
+import * as fs from 'fs'
 import { visit } from "unist-util-visit"
 import { h } from 'hastscript'
 
@@ -37,10 +38,34 @@ export function codeAndImage(tree, path) {
             let temp = path.substring("static/trail-guides/".length)
             const guideTitle = temp.substring(0, temp.indexOf("/"))
             if(node.properties.src) {
-                node.properties.src = "/images/"+guideTitle+"/"+node.properties.src
+                node.properties.src = buildImageFromGuidePath(node.properties.src, path)
+                // node.properties.src = "/images/"+guideTitle+"/"+node.properties.src
             }
         }
     })
+}
+function findInstanceN(str, char, n) {
+  let index = -1;
+
+  for (let i = 0; i < n; i++) {
+    index = str.indexOf(char, index + 1);
+    // If any instance is missing, stop early and return -1
+    if (index === -1) break; 
+  }
+  return index;
+}
+function buildImageFromGuidePath(src, path) {
+    if(!src.charAt(0) == '/') { throw new Error(`Image at ${path} must begin with a "/"`)}
+    const sourcePath = path.substring(0, findInstanceN(path, '/', 3)) + src
+    const buildPath = `static/build/${sourcePath.replaceAll('/', '_')}`
+    fs.copyFile(sourcePath, buildPath, (err) => {
+        if(err ) { console.log(`Failed to copy image from ${sourcePath} to ${buildPath}`); 
+            // throw new Error(err) 
+        } else {
+            console.log("Wrote image to", buildPath)
+        }
+    })
+    return buildPath.replace('static/', '/')
 }
 
 export const getComponent = (title:string, tabTitles:string[]) => {

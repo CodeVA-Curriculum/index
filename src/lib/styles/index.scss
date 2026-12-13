@@ -19,6 +19,28 @@ h1, h2, h3, h4, h5, h6 {
     font-family: Poppins;
   }
 }
+pre, pre *, code, code * {
+  font-family: monospace;
+  font-size: 10pt;
+}
+h1, h1 > * {
+  font-size: 28pt;
+}
+h2, h2 > * {
+  font-size: 24pt;
+}
+h3, h3 > * {
+  font-size: 22pt;
+}
+h4, h4 > * {
+  font-size: 18pt;
+}
+code.hljs {
+  font-size: 10pt;
+}
+pre.hljs {
+  background-color: #f5f5f5;
+}
 table.hoverable {
   tr:hover {
     cursor: pointer;
@@ -110,4 +132,24 @@ pre.visible { display: block; }
 }
 .markdown-lesson {
   h2 { font-size: 24pt; }
+}
+
+.code-and-terminal > code{
+  height: 5rem;
+}
+.code-and-terminal {
+  min-width: 240px;
+  &.terminal {
+    background-color: #f5f5f5;
+    code {
+      color: theme.$text;
+    }
+  }
+  code {
+    font-family: theme.$code-font;
+  }
+}
+.code-and-image {
+  height: 100%;
+  width: 100%;
 }

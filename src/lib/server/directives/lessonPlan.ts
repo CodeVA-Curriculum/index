@@ -1,6 +1,6 @@
-
 import { visit } from "unist-util-visit"
 import { h } from 'hastscript'
+import { wrapSections } from '$lib/utils'
 
 export function lessonPlan(tree, path, frontmatter) {
     let index = 0;
@@ -15,10 +15,13 @@ export function lessonPlan(tree, path, frontmatter) {
           trailIndex = index
         }
     })
-    if(trailIndex || leadIndex) { 
+    let steps = []
+    if(trailIndex && leadIndex) { 
       console.log("Document is a lesson plan")
+      let stepCount = 1
       visit(tree, function (node, index, parent) {
         const inRange = index > leadIndex && index < trailIndex
+        // legacy table formatting
         if(node.tagName == 'table' && inRange) {
           node.properties.className = 'outline'
         }
@@ -33,7 +36,13 @@ export function lessonPlan(tree, path, frontmatter) {
             }
           }
         }
+        if(node.tagName == 'note') {
+          node.tagName = 'div'
+          node.properties.class = 'note'
+        }
       })
+      const root = wrapSections(tree)
+      parentNode.children = [ root ]
     }
  
 }

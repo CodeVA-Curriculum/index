@@ -9,7 +9,7 @@
 {/snippet}
 <nav>
   <ul>
-    <li><a href="/"><img alt="CodeVA logo" src="/images/wordmark.png"></a></li>
+    <li><a href="/" class='icon'><img width=0 alt="CodeVA logo" src="/images/wordmark.png"></a></li>
   </ul>
   <ul>
     <li><a href="/teach">Teach</a></li>
@@ -30,8 +30,10 @@
     z-index: 99;
   }
   img {
-    width: auto;
-    height: 36px;
+    display: block;
+    object-fit: cover;
+    width: 144px;
+    height: auto;
     @include media-queries.xs { height: 22px; }
   }
   .active {

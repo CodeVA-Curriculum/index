@@ -154,6 +154,10 @@
     width: 38rem;
     a { width: 100%; }
   }
+  aside {
+    // collapsible
+    
+  }
   .doc-wrap {
     background-color: #transparent;
   }
@@ -170,7 +174,7 @@
     overflow-y: scroll;
     padding: 2rem;
     flex: 1 1;
-    min-width: 586px;
+    // min-width: 586px;
   }
   .file {
     flex: 2 1;

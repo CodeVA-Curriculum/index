@@ -1,10 +1,10 @@
 <script lang='ts'>
   import Fa from 'svelte-fa'
   import { faClose } from '@fortawesome/free-solid-svg-icons'
-  let {title, obj} = $props()
-  console.log(obj)
+  let {title, obj, text="", prompt, complete} = $props()
   let response = $state('')
-  let complete = $state(obj.status.length > 0 && obj.status[0].complete)
+  let promptObj = JSON.parse(prompt?.length > 0 ? prompt : '')
+  let status = $state(obj && obj.status?.length > 0 ? obj.status[0].complete : prompt.completed)
   function submit(e) {
     e.preventDefault()
     fetch("/learn", {
@@ -23,19 +23,20 @@
     shadow: 'none',
     props: {
         title: { reflect: true, type: 'String' },
+        obj: { reflect: true }
     }
 }} />
 
 <article class='practice-prompt'>
   <div class='head'>
     <form>
-      <input bind:checked={complete} type="checkbox">
+      <input bind:checked={status} type="checkbox">
     </form>
     <h4>{title}</h4>
     <span><Fa icon={faClose} /></span>
   </div>
   <div class='body'>
-    {@html obj.text}
+    {@html obj?.text ? obj.text : text}
   </div>
   <form onsubmit={submit}>
     <input type="textarea" id="response" name="response" bind:value={response} >

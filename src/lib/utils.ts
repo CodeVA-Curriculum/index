@@ -3,6 +3,7 @@ import * as fs from 'fs'
 import {toHtml} from 'hast-util-to-html'
 import {remove} from 'unist-util-remove'
 import {h} from 'hastscript'
+import { heading } from 'hast-util-heading'
 import { linear } from 'svelte/easing'
 
 export function dbObjTitles(objs:any[]):string {
@@ -231,6 +232,16 @@ function getFeedback(node:any):string {
     return fb;
 }
 
+function findInstanceN(str, char, n) {
+  let index = -1;
+
+  for (let i = 0; i < n; i++) {
+    index = str.indexOf(char, index + 1);
+    // If any instance is missing, stop early and return -1
+    if (index === -1) break; 
+  }
+  return index;
+}
 export function quick_take(tree:any, path:string):string {
     let content:string = ''
     visit(tree, function (node:any) {
@@ -241,9 +252,18 @@ export function quick_take(tree:any, path:string):string {
             // el.properties.src = node.properties.src
             // console.log("found quick take!", node.properties.src)
             if(node.properties.src) {
+                const sourcePath = path.substring(0, findInstanceN(path, '/', 3)) + node.properties.src
                 let temp = path.substring("static/trail-guides/".length)
                 const guideTitle = temp.substring(0, temp.indexOf("/"))
-                content += toHtml(h('div.img-wrap', [h('img', {src: `/images/${guideTitle}/${node.properties.src}`})]))
+                let buildPath = `static/build/${sourcePath.replaceAll('/', '_')}`
+                fs.copyFile(sourcePath, buildPath, (err) => {
+                    if(err ) { console.log(`Failed to copy image from ${sourcePath} to ${buildPath}`); 
+                        // throw new Error(err) 
+                    } else {
+                        console.log("Wrote image to", buildPath)
+                    }
+                })
+                content += toHtml(h('div.img-wrap', [h('img', {src: buildPath.replace('static/', '/')})]))
             }
             content += toHtml( h('div.children', [node.children]))
         }
@@ -252,6 +272,23 @@ export function quick_take(tree:any, path:string):string {
     return content
 }
 
+export async function a(tree, path) {
+    visit(tree, function (node, index, parent) {
+        if(node.tagName == 'a' && path.includes('trail-guide')) {
+            const oldHref = node.properties.href
+            const pathStem = path.replace('static/trail-guides/', '')
+            const guideTitle = pathStem.substring(0, pathStem.indexOf('/'))
+            node.properties.href = `/learn/${guideTitle}` + node.properties.href
+            node.properties["data-sveltekit-reload"] = true
+            console.log("Fixed link in " + path, node.properties.href)
+
+            // TODO cursed
+            if(node.properties.href.charAt(0) == '/' && !node.properties.href.includes('.md')) {
+                node.properties.href+='.md'
+            }
+        }
+    })
+}
 export async function img(tree, path) {
       visit(tree, function (node:object, index:number, parent:object):any {
         if(node.tagName == 'img') {
@@ -281,10 +318,22 @@ export async function img(tree, path) {
                 return
             }
             let sourcePath 
+            function findInstanceN(str, char, n) {
+              let index = -1;
+
+              for (let i = 0; i < n; i++) {
+                index = str.indexOf(char, index + 1);
+                // If any instance is missing, stop early and return -1
+                if (index === -1) break; 
+              }
+              return index;
+            }
+            let guideDir = path.substring(0, findInstanceN(path, '/', 3))
             if(src.includes('./')) {
                 sourcePath = src.replace('./', path.substring(0, path.lastIndexOf('/'))+'/')
-            } else if(src.charAt(0) == '/' && path.includes('twine')) {
-                sourcePath = 'static/trail-guides/twine'+src
+            } else if(src.charAt(0) == '/') {
+                // sourcePath = 'static/trail-guides/twine'+src
+                sourcePath = guideDir + src
             } else {
                 sourcePath = path+src
             }
@@ -306,3 +355,59 @@ export async function img(tree, path) {
         }
       })
   }
+
+function parseDepth(str: string) {
+  return parseInt(str[1], 10)
+}
+
+function wDepth(div: any) {
+  const divClassNames = div.properties.className
+  const divDepth = parseDepth(divClassNames[0])
+  return divDepth
+}
+
+function w(depth: number, children: any[]) {
+  return h(`section.h${depth}Wrapper.headingWrapper`, children)
+}
+
+export function wrapSections(tree: any, _: any) {
+  const rootChildren = tree.children
+
+  const rootWrapper = w(0, [])
+  let wrapperStack: any[] = []
+  wrapperStack.push(rootWrapper)
+
+  function currentWrapper() {
+    return wrapperStack[wrapperStack.length - 1]
+  }
+
+  function currentWrapperDepth() {
+    return wDepth(currentWrapper())
+  }
+
+  for (let elem of rootChildren) {
+    if (heading(elem)) {
+      const elemDepth = parseDepth(elem.tagName)
+      // Child heading
+      if (elemDepth > currentWrapperDepth()) {
+        const childWrapper = w(elemDepth, [elem])
+        currentWrapper().children.push(childWrapper)
+        wrapperStack.push(childWrapper)
+      }
+      // Delimiting heading
+      else if (elemDepth <= currentWrapperDepth()) {
+        while (elemDepth <= currentWrapperDepth()) {
+          wrapperStack.pop()
+        }
+        const siblingWrapper = w(elemDepth, [elem])
+        currentWrapper().children.push(siblingWrapper)
+        wrapperStack.push(siblingWrapper)
+      }
+    } else {
+      currentWrapper().children.push(elem)
+    }
+  }
+console.log(rootWrapper)
+  return rootWrapper
+}
+

@@ -3,7 +3,8 @@
   import Fa from 'svelte-fa'
   import { faCheck, faPenToSquare, faX , faXmark} from "@fortawesome/free-solid-svg-icons";
   let { title, question } = $props()
-  let options = JSON.parse(question.options)
+  console.log(question)
+  let options = typeof(question.options) == typeof('string') ? JSON.parse(question.options) : question.options
   let answer = $state();
   let buttonClass = $state("")
   let buttonIcon = $state(faPenToSquare)
@@ -14,7 +15,8 @@
           correctAnswer = i
       }
   }
-  if(question.status.length > 0 && question.status[0].complete) {
+  if(question.complete || (question.status?.length > 0 && question.status[0].complete)) {
+  // if(question.status.length > 0 && question.status[0].complete) {
     answer = correctAnswer
     buttonClass = 'is-success'
     buttonIcon = faCheck
@@ -69,18 +71,14 @@
 }} />
 
 <article class='practice-question'>
-  <header>
-    <p>{title}</p>
-  </header>
   <div class='body'>
-    {@html question.text}
+    {@html question.text ? question.text : question.content }
   </div>
       {#each options as option, i}
       <label class='radio'>
           <input type='radio' name='option' value={i} bind:group={answer}>
           {option.text}
       </label>
-      <br>
       {/each}
       {#if (answer || answer == 0) && buttonClass.length > 0 && options[answer].feedback.length > 0}
       <div class='feedback-text {buttonClass}'>
@@ -101,4 +99,9 @@
   .is-danger {
     background-color: red;
   }
+  label{
+    // padding: none;
+    margin-bottom: 0.75rem;
+  }
+
 </style>

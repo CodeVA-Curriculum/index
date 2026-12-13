@@ -59,7 +59,7 @@
 {#snippet questions(obj)}
   {#if obj.db.questions}
     {#each obj.db.questions as question, i}
-      <PracticeQuestion title={question.title} question={question} />
+      <PracticeQuestion title={question.title ? question.title : "Question " + i} question={question} />
     {/each}
   {:else}
   <p><i>No questions yet! Check back later.</i></p>

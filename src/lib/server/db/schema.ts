@@ -92,7 +92,8 @@ export const element = sqliteTable('element', {
 	hidden: integer({ mode: 'boolean' }),
 	gradesAbbr: text(),
 	standardsAbbr: text(),
-	materials: text().default('[]')
+	materials: text().default('[]'),
+	duration: integer()
 })
 export type Element = typeof element.$inferSelect;
 
@@ -251,6 +252,7 @@ export const guide = sqliteTable('guide', {
 	path: text('path'),
 	short: text('short'),
 	long: text('long'),
+	editor: text(),
 	image: text('image')
 })
 export type Guide = typeof guide.$inferSelect;
@@ -269,7 +271,8 @@ export const node = sqliteTable('node', {
 	y: real('y'),
 	uid: text(),
 	guide: integer('guide_id').references(() => guide.id),
-	quickTake: text()
+	quickTake: text(),
+	duration: integer()
 })
 export type Node = typeof node.$inferSelect
 

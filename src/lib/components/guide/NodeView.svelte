@@ -3,8 +3,10 @@
   import QuickTake from '$lib/components/guide/QuickTake.svelte'
   import DetailsIcons from '$lib/components/guide/DetailsIcons.svelte'
   import { ElementType } from '$lib/components/guide/DetailsIcons.svelte'
+  import PracticeQuestion from '$lib/components/guide/PracticeQuestion.svelte'
   import Video from '$lib/components/Video.svelte'
  import CodeAndImage from '$lib/components/guide/CodeAndImage.svelte'
+ import CodeAndTerminal from '$lib/components/CodeAndTerminal.svelte'
   let { obj, eltype=1 } = $props()
 </script>
 <div class='nodeview'>
@@ -34,6 +36,14 @@
   main {
     margin-top: 4rem;
     max-width: 786px;
+  }
+  :global(main > section blockquote > p) {
+    padding: 12px;
+    margin: 0;
+  }
+  :global(main > section blockquote) {
+    padding: 0 1rem;
+    background-color: #f5f5f5;
   }
   .info > p {
     margin-top: 1rem;

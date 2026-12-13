@@ -40,7 +40,9 @@ export const getPromptRelations = (userId:number) => {
   return t
 }
 export const nodeRelations = {
-  questions: true,
+  questions: {
+    with: { status: true }
+  },
   prompts: {
     with: { status: true }
   },
