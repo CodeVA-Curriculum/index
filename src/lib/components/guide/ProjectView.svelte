@@ -12,7 +12,7 @@
   import { onMount } from 'svelte'
   import { page } from '$app/stores'
 
-  let { map } = $props()
+  let { map, user=null, session =null} = $props()
   let mapObj:Map = new Map(map)
   let loaded:boolean = $state(false)
   const p = $derived.by(() => mapObj.projects[0] )
@@ -101,7 +101,7 @@
     {/if}
     <section class="">
       {#if mapObj && pathParam}
-      <NodeView obj={mapObj.elementsByPath[pathParam]} />
+      <NodeView obj={mapObj.elementsByPath[pathParam]} user={user} session={session} />
       {/if}
     </section>
   </main>

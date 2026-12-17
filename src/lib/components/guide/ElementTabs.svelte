@@ -1,11 +1,12 @@
 <script lang='ts'>
+  import LockedElementCTAModal from '$lib/components/LockedElementCTAModal.svelte'
   import PremiumCallout from '$lib/components/PremiumCallout.svelte'
   import Fa from 'svelte-fa'
   import QuickTake from '$lib/components/guide/QuickTake.svelte'
   import { faSave } from '@fortawesome/free-solid-svg-icons'
   import Video from '$lib/components/Video.svelte'
   import { Prompt, PracticeQuestion } from '$lib/components/guide/directives'
-  let { obj, short } = $props()
+  let { obj, short, user=null, session=null } = $props()
   const tabs = [ "Overview", "Quick Take", "Questions", "Prompts" ]
   let active = $state("Overview")
 
@@ -96,11 +97,9 @@
     </ul>
   </nav>
   <div class='body'>
-    {#if !locked}
-    {@render sectionMap[active].snippet(obj)}
-    {:else}
-    <PremiumCallout />
-    {/if}
+    <LockedElementCTAModal user={user} session={session} obj={obj.db}>
+      {@render sectionMap[active].snippet(obj)}
+    </LockedElementCTAModal>
   </div>
   {#if !short}
   <div class='footer'>

@@ -1,6 +1,6 @@
 import type {PageServerLoad} from './$types'
-import { getLocked } from '$lib/server'
-import { nodeRelations } from '$lib/server/db'
+import { getLocked } from '$lib/server/productsKey'
+import { getNodeRelations } from '$lib/server/db'
 import { db } from '$lib/server/db/index'
 import type { Guide } from '$lib/server/db/schema'
 import { node} from '$lib/server/db/schema'
@@ -9,7 +9,7 @@ export const load:PageServerLoad = async ({ parent, locals}) => {
   // Pull projects from db
   let { guide } = await parent()
   const nodes = await db.query.node.findMany({
-    with: nodeRelations,
+    with: getNodeRelations(locals.user?.id),
     where: {
       guide: guide.id
     }

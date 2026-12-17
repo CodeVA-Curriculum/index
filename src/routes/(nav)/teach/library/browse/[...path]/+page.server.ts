@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit'
-import { getLocked } from '$lib/server'
+import { getLocked } from '$lib/server/productsKey'
 import type {PageLoad} from './$types'
 import { db, elementRelations } from '$lib/server/db/index'
 import * as schema from '$lib/server/db/schema'

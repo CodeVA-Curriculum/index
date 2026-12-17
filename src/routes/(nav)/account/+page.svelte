@@ -1,4 +1,5 @@
 <script lang='ts'>
+  import CheckboxDropdown from '$lib/components/CheckboxDropdown.svelte'
   import Pill from '$lib/components/Pill.svelte'
   import { getCompleted } from '$lib/utils'
   import { page } from '$app/state'
@@ -10,9 +11,13 @@
   import Fa from 'svelte-fa'
   import { faChartLine, faTrash, faRefresh, faPowerOff } from'@fortawesome/free-solid-svg-icons'
   import { dashboardURL } from '$lib'
+
   let { data, form } = $props()
+
+  console.log(data.accessCode)
   let value = $state(generate())
   let accountOwner = data.user?.id && data.session?.alias == "NULL"
+
   function generate() {
     const a = "ABCDEFGHOJKLMNOPQRSTUVWXYZ1234567890"
     let code = ""
@@ -67,6 +72,8 @@
       <fieldset role='group'>
         <input id="code" type="text" name="alias" bind:value={value}>
         <input type="submit" value="Create Code">
+      </fieldset>
+      <fieldset>
       </fieldset>
     </form>
   </div>

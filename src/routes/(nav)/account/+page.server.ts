@@ -42,7 +42,7 @@ export const actions: Actions = {
       const id = Number(form.get("id"))
       const status = await form.get("status")
       const [code] = await db.update(schema.accessCode).set({ active: status == 'true'}).where(eq(schema.accessCode.id , id)).returning()
-      return { res: `Updated access code ${code.id} to ${code.active ? 'active' : 'inactive'} status`}
+      return { res: `Updated access code ${code.alias} to ${code.active ? 'active' : 'inactive'} status`}
     } catch(err) {
       console.log(err)
       return { res: "Error! Failed to update access code."}

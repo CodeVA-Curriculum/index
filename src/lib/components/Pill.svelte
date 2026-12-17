@@ -27,6 +27,7 @@
     border-radius: 40px;
     margin: 0 0;
     font-size: $SIZE;
+    max-height: 2rem;
     & > span {
     overflow-x:hidden;
     white-space:nowrap;

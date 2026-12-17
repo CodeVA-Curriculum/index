@@ -25,6 +25,7 @@
   let panelOpen = $state(null)
   let firstLoad = $state(false)
   onMount(() => {
+    // console.log("Loading map", data.guide)
     map = new Map(data.guide)
   })
   $effect(() => {
@@ -81,7 +82,7 @@
     <div class='body {panelOpen ? 'open': 'closed'}'>
         <Capture on:capture={(e) => handleCapture(e.detail)}>
           {#if panelOpen}
-          <PanelList bind:hoverList title={panelOpen} {map}>
+          <PanelList bind:hoverList title={panelOpen} {map} user={data.user} session={data.session}>
               <a role="button" href="?" class='close' onclick={() => toggle(false)}><Fa icon={faX} /></a>
           </PanelList>
         {/if}

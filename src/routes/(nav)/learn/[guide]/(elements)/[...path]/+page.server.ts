@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
 import { getProjectRelations, getNodeRelations } from '$lib/server/db'
-import { db, nodeRelations } from '$lib/server/db/index'
+import { db } from '$lib/server/db/index'
 import { eq, and, inArray } from 'drizzle-orm'
 import * as schema from '$lib/server/db/schema'
 import { error } from 'svelte'
@@ -33,7 +33,7 @@ export const load: PageServerLoad= async ({ locals, params, parent, url }) => {
     //   eq(schema.node.path, searchPath)
     // ))
     results = await db.query.node.findMany({
-       with: nodeRelations,
+       with: getNodeRelations(locals.user?.id),
        where: {
          guide: guide.id,
          path: searchPath

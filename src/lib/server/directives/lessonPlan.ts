@@ -40,7 +40,17 @@ export function lessonPlan(tree, path, frontmatter) {
           node.tagName = 'div'
           node.properties.class = 'note'
         }
+        if(node.tagName == 'a' && !node.properties.href.includes('http')) {
+          // link points to local file and should be replaced with :download
+          console.log("Replace with :download in " + path, node.properties.href)
+          const link = node.properties.href
+          node.tagName = 'download-link'
+          node.properties.title = node.children[0].value
+          node.properties.file = link
+          node.children = []
+        }
       })
+      // links
       const root = wrapSections(tree)
       parentNode.children = [ root ]
     }

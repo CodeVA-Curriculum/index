@@ -10,6 +10,25 @@
 	<link rel="icon" href={favicon} />
 </svelte:head>
 
-<div style='display: flex; height: 100vh; flex-direction: column;'>
+<div class='layout' style='display: flex; height: 100vh; flex-direction: column;'>
 {@render children()}
 </div>
+
+<style lang='scss'>
+	.layout {
+		display: flex;
+		height: 100vh;
+		flex-direction: column;
+	}
+	@media print {
+		.layout {
+			display: block !important;
+      height: auto !important;
+      min-height: 100% !important;
+      max-height: none !important;
+      overflow: visible !important;
+      overflow-y: visible !important;
+      position: static !important;
+		}
+	}
+</style>

@@ -4,6 +4,8 @@ import { eq, and } from 'drizzle-orm'
 import * as tables from '$lib/server/db/schema'
 import { db } from '$lib/server/db'
 import { fail, redirect } from '@sveltejs/kit'
+import { getScope } from '$lib/server/productsKey'
+
 export const TESTING = true
 
 export function requireLogin() {
@@ -69,10 +71,15 @@ export const logInWithPortal = async (event) => {
       'content-type': 'application/json'
     }
   })
+  // console.log("Got response", validation)
   const res = await validation.json()
   if(res.valid) {
     console.log(`Got user ${res.email}`)
-    console.dir(res.products)
+    console.log("User has products", res.products)
+    const newScope = await getScope(res.products? res.products : [])
+    console.log("Got scope", newScope)
+
+    // console.dir(res)
     // Log the user in to our side of things, which means adding a session to the database and making a cookie for it.
     const token = auth.generateSessionToken()
     let [result] = await db.select({
@@ -80,19 +87,20 @@ export const logInWithPortal = async (event) => {
      accessCode: tables.accessCode 
     }).from(tables.user)
     .innerJoin(tables.accessCode, and(eq(tables.user.codeId, tables.accessCode.id), eq(0, tables.accessCode.owner))) // 0 is the admin ID
-    .where(eq(tables.user.email, res.email ? res.email : "test@test.com"))
+    .where(eq(tables.user.email, res.email))
     console.log("Logging user in", result)
     if(!result) {
-      // throw new Error("Did not find valid user!")
+      // didn't find an existing user, make a new one using the data
       const [user] = await db.insert(tables.user).values({
-        username: res.email ? res.email : "test_user",
-        email: res.email ? res.email : "test@test.com",
+        username: res.email,
+        email: res.email,
         password_hash: '0000'
       }).returning()
       const [accessCode] = await db.insert(tables.accessCode).values({
         alias: "NULL",
         owner: 0, // admin user
-        check: user.email
+        check: user.email,
+        scope: newScope // consumes the products from the portal response to give a JSON string
       }).returning()
       await db.update(tables.user).set({ codeId: accessCode.id }).where(eq(tables.user.id, user.id))
       // user gets also gets their account accessCode, which tracks their account permissions.
@@ -103,9 +111,16 @@ export const logInWithPortal = async (event) => {
       result = { user: user, accessCode: accessCode }
     }
     const { user, accessCode } = result
+
+    // update the accessCode scope from result
+    const [updatedCode] = await db.update(tables.accessCode).set({ scope: newScope }).where(eq(tables.accessCode.id, accessCode.id)).returning()
+    console.log("Updated code to", updatedCode)
+
     console.log("Creating session for user", user.id)
-    const session = await auth.createSession(token, user.id, accessCode.id, accessCode.alias)
+    const session = await auth.createSession(token, user.id, updatedCode.id, updatedCode.alias)
     auth.setSessionTokenCookie(event, token, session.expiresAt)
+
+    event.locals.accessCode = updatedCode
     event.locals.user = user
     event.locals.session = session
   } else {
@@ -113,6 +128,7 @@ export const logInWithPortal = async (event) => {
     console.log(res)
   }
 }
+
 export const logInUser = async (event) => {
 		const formData = await event.request.formData();
 		const username = formData.get('username');
@@ -249,31 +265,25 @@ export const deleteAccessCode = async (event) => {
     return fail(401)
   }
 }
-export function getLocked(path, code) {
-  const free = [
-    "twine/projects/your-first-story",
-    "twine/applications/start-a-story.md",
-    "twine/concepts/create-passage.md",
-    "twine/concepts/link-passages.md",
-    "twine/concepts/branching-paths.md",
-    "twine/applications/story-with-multiple-endings.md",
-    "k-8-lessons/test.md",
-    "data-science/meta.md",
-    "data-science/unplugged.md"
-  ]
-  return false // TODO: this is a crime
-  for(const p of free) {
-    if(path.includes(p)) { return false }
-  }
-  if(code?.scope?.guides && code.scope?.guides?.length > 0) {
-  for(const p of code.scope?.guides) {
-    if(path.includes(p)) { return false }
-  }
-  }
-  if(code?.scope?.library && code.scope.library?.length > 0) {
-    for(const p of code.scope?.library) {
-      if(path.includes(p)) { return false }
-    }
-  }
-  return true
-}
+// export function getLocked(path, code) {
+//   const free = [
+//     "twine/applications/start-a-story.md",
+//     "k-8-lessons/test.md",
+//     "data-science/meta.md",
+//   ]
+//   return false // nothing locked yet
+//   for(const p of free) {
+//     if(path.includes(p)) { return false }
+//   }
+//   if(code?.scope?.guides && code.scope?.guides?.length > 0) {
+//     for(const p of code.scope?.guides) {
+//       if(path.includes(p)) { return false }
+//     }
+//   }
+//   if(code?.scope?.library && code.scope.library?.length > 0) {
+//     for(const p of code.scope?.library) {
+//       if(path.includes(p)) { return false }
+//     }
+//   }
+//   return true
+// }

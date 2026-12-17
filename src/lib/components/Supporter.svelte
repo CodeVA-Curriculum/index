@@ -19,6 +19,7 @@
     flex-direction: row;
     align-items: center;
     gap: 24px;
+    margin: 1rem 0;
   }
   .img-wrap {
     flex: 0 1;

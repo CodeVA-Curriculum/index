@@ -1,5 +1,5 @@
 import type { PageServerLoad } from './$types';
-import { getLocked } from '$lib/server'
+import { getLocked } from '$lib/server/productsKey'
 import { db, elementRelations } from '$lib/server/db'
 import * as schema from "$lib/server/db/schema"
 import { eq } from 'drizzle-orm'

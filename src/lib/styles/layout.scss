@@ -54,3 +54,40 @@ section { margin: $section-gap 0rem; }
     grid-template-columns: 1fr 1fr;
     gap: 12px;
 }
+
+@mixin collapse {
+  -webkit-transition: width 0.25s ease-in-out;
+  -moz-transition: width 0.25s ease-in-out;
+  -o-transition: width 0.25s ease-in-out;
+  transition: width 0.25s ease-in-out;
+  &.open {
+    max-width: auto;
+  }
+  &.closed { max-width: 0rem; }
+}
+@mixin null-button {
+  margin: 0 0;
+  padding: 0 0;
+  background-color: transparent;
+  border: none;
+}
+
+@mixin icon {
+  display: flex;
+  flex-direction: row;
+  gap: 12px;
+  & > span {
+    flex: 0 1;
+  }
+}
+
+@mixin details {
+  & { position: relative; }
+  & > summary{
+    padding-left: 2rem;
+  }::after {
+    position: absolute;
+    left: 0;
+    top: 0.25rem;
+  }
+}

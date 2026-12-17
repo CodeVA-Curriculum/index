@@ -11,14 +11,9 @@ export const accessCode = sqliteTable('access_code', {
 	alias: text(),
 	active: integer({ mode: "boolean"}).default(0),
 	scope: text({ mode: "json" }).default(`{
-		"guides": [
-    "twine/projects/your-first-story",
-    "twine/applications/start-a-story.md",
-    "twine/concepts/create-passage.md",
-    "twine/concepts/link-passages.md",
-    "twine/concepts/branching-paths.md",
-    "twine/applications/story-with-multiple-endings.md"],
-    "library:[]"}`),
+		"guides": [],
+    "library":[]
+  }`),
 	owner: integer().references(() => user.id),
 	created: text( { mode: "timestamp" } ).default(sql`(CURRENT_TIMESTAMP)`),
 	check: text().default("No check text provided!")

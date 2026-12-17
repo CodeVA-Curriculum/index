@@ -10,7 +10,9 @@
     <hr>
     <ul>
       <li><a href='/account'>Manage Library Access</a></li>
-      <li><a href={dashboardURL} target="_blank">Professional Learning Portal</a></li>
+      {#if data.user.email}
+      <li><a href="https://portal.codevirginia.org/auth/login" target="_blank">Manage Your PD Account</a></li>
+      {/if}
       <li>
         <form method="POST" action='/account?/logout'>
           <button>Sign Out</button>
@@ -32,8 +34,7 @@
   aside {
     margin-right: 3rem;
     height: 100%;
-    border-right: 1px solid whitesmoke;
-    box-shadow: 5px 5px 5px 0px grey;
+    border-right: 4px solid whitesmoke;
     overflow-y: hidden;
     max-width: 18rem;
     padding: 2rem;

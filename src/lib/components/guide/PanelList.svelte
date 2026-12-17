@@ -11,7 +11,7 @@
   import Fa from 'svelte-fa'
   import { page } from '$app/state'
   import { faX, faRoute, faLocationDot } from '@fortawesome/free-solid-svg-icons'
-  let { hoverList = $bindable([]), title, map, children} = $props()
+  let { hoverList = $bindable([]), title, map, children, user, session} = $props()
 
   function mouseIn(item:Node|Project) {
     if(!hoverList.includes(item.db.path)) {
@@ -105,11 +105,11 @@
 
 {#snippet elementContent(obj)}
   <div class='element-content'>
-  {#if obj instanceof Node}
-  <ElementTabs {obj} />
-  {:else if obj instanceof Project}
-  <ProjectPanel project={obj} />
-  {/if}
+      {#if obj instanceof Node}
+      <ElementTabs user={user} session={session} {obj} />
+      {:else if obj instanceof Project}
+      <ProjectPanel user={user} session={session} project={obj} />
+      {/if}
   </div>
 {/snippet}
 

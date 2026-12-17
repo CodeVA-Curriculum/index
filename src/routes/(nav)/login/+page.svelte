@@ -9,7 +9,7 @@
 <div class='container'>
   {#if form?.confirm}
     <section class='confirmation'>
-      <p>Is this right?</p>
+      <p>Is this right? Click the checkbox below to confirm.</p>
       <form action="/login?/submit" method="POST">
         <input style="display:none;" name="codeId" id="codeId" type="text" value={form.confirm.codeId} >
         <input style="display:none;" name="alias" id="alias" type="text" value={form.confirm.alias} >
@@ -38,10 +38,16 @@
     margin:  4rem auto;
   }
   p { font-style: italic; font-size: 1.5rem; color: gray; }
-  label { font-size: 4rem; }
+  label {
+    font-size: 4rem;
+    display: flex;
+    flex-direction: row;
+  }
   input[type="checkbox"] {
     height: 3rem;
     width: 3rem;
     font-size: 3rem;
+    position: relative;
+    top: 1.75rem;
   }
 </style>

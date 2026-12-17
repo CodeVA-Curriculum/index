@@ -9,7 +9,7 @@
     shadow: 'none'
 }} />
 
-<a class='download-link' href={file} download>{ title }<span><Fa icon={faArrowDown} /></a>
+<a class='download-link' href={file} download>{ title }<span><Fa icon={faArrowDown} /></span></a>
 
 <style lang='scss'>
   @use "$lib/styles/theme.scss";
@@ -28,5 +28,9 @@
     background-color: white;
     z-index: 99;
     left: $HOVER_PAD / -2;
+  }
+  a > span:hover {
+    border: none;
+    left: 0;
   }
 </style>

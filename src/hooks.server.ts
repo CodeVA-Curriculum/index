@@ -19,11 +19,13 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 		event.locals.user = null;
 		event.locals.session = null;
 		event.locals.accessCode = null;
-		if(!newAnalytics.navTo.includes('.png')) {
-			db.insert(schema.event).values([newAnalytics]).returning().then(([res]) => {
-				console.log("Added new event", res)
-			})
-		}
+		// if(!newAnalytics.navTo.includes('.png')) {
+		// 	db.insert(schema.event).values([newAnalytics]).returning().then(([res]) => {
+		// 		console.log("Added new event", res)
+		// 	})
+		// }
+
+		// TODO: make a new session token for this user
 
 		return resolve(event, {
 			preload: ({ type }) => type === 'font' || type === 'js' || type === 'css'
@@ -35,10 +37,12 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 	if (session) {
 		// console.log("Found valid session")
 		auth.setSessionTokenCookie(event, sessionToken, session.expiresAt);
+		// accessCode.scope = JSON.parse(accessCode.scope)
 	} else {
 		// console.log("Did not find valid session")
 		auth.deleteSessionTokenCookie(event);
 	}
+
 
 	event.locals.user = user;
 	event.locals.session = session;

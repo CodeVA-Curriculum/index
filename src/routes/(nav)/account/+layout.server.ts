@@ -1,7 +1,7 @@
 import * as auth from '$lib/server/auth';
 import { db, elementRelations } from '$lib/server/db/index'
 import { requireLogin } from '$lib/server'
-import { makeCode } from '$lib/server/db'
+import { makeCode, getNodeRelations, getProjectRelations } from '$lib/server/db'
 import { eq } from 'drizzle-orm'
 import * as schema from '$lib/server/db/schema'
 import { fail, redirect } from '@sveltejs/kit';
@@ -30,22 +30,25 @@ export const load: LayoutServerLoad= async ({locals}) => {
 	    owner: user.id
 	  }
 	})
-  // const [accessCode] = await db.select().from(schema.accessCode).where(eq(schema.accessCode.id, user.codeId))
-  const permissions = { guides: [], library: ["k-8-lessons/test.md"] }
+	
+	const [accessCode] = await db.select().from(schema.accessCode).where(eq(schema.accessCode.id, user.codeId))
   const elements = await db.query.element.findMany({
     with: elementRelations,
     where: {
-      path: { in: permissions.library }
+      path: { in: [] }
     }
   })
+  const nodeRelations = getNodeRelations(user.id)
+  const projectRelations = getProjectRelations(user.id)
   let guides = await db.query.guide.findMany({
     with: { 
-      locations: { with: {
-        status: true      
-      }},
-      projects: { with: {
-        status: true
-      }}
+      locations: {
+        with: nodeRelations
+      },
+      projects: { with: projectRelations }
+    },
+    where: {
+      path: { in: [] }
     }
   })
   return {

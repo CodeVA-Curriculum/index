@@ -26,7 +26,11 @@ export const questionRelations = {
 }
 export const getQuestionRelations = (userId:number) => {
   let t = { ...questionRelations }  
-  t.status.where = { userId: userId }
+  if(userId) {
+    t.status.where = { userId: userId }
+  } else {
+    t.status = false
+  }
   return t
 }
 export const promptRelations = {
@@ -36,15 +40,19 @@ export const promptRelations = {
 }
 export const getPromptRelations = (userId:number) => {
   const t = { ...promptRelations }
-  t.status.where = { userId: userId }
+  if(userId) {
+    t.status.where = { userId: userId }
+  } else {
+    t.status = false
+  }
   return t
 }
 export const nodeRelations = {
   questions: {
-    with: { status: true }
+    with: { status: false }
   },
   prompts: {
-    with: { status: true }
+    with: { status: false }
   },
   status: {
     limit: 1,
@@ -52,36 +60,21 @@ export const nodeRelations = {
   }
 }
 export const getNodeRelations = (userId:number) => {
-  if(userId) {
   let t = { ...nodeRelations }  
-  t.questions.with = getQuestionRelations(userId)
-  t.prompts.with = getPromptRelations(userId)
-  t.status.where = { userId: userId }
-  return t
-  } else { return nodeRelations }
+  if(userId) {
+    t.questions.with = getQuestionRelations(userId)
+    t.prompts.with = getPromptRelations(userId)
+    t.status.where = { userId: userId }
+    return t
+  } else {
+    t.status = false
+    return t
+  }
 }
 export async function loadNodesForGuide(db, guideId:number, user) {
+  const relations = getNodeRelations(user?.id)
   const nodes = await db.query.node.findMany({
-    with: {
-      questions: {
-        with: { status: {
-          orderBy: { date: "desc"},
-          limit: 1,
-          where: { userId: user?.id }
-        }}
-      },
-      prompts: {
-        with: { status: {
-          orderBy: { date: "desc"},
-          limit: 1,
-          where: { userId: user?.id }
-        }}
-      },
-      status: {
-        limit: 1,
-        orderBy: { date: "desc" }
-      }
-    },
+    with: relations,
     where: {
       guide: guideId
     }
@@ -98,7 +91,9 @@ export const projectRelations = {
 export const getProjectRelations = (userId:number) => {
   let t = {...projectRelations }
   if(userId) {
-    t.status.where = { userId: userId ? userId : null }
+    t.status.where = { userId: userId }
+  } else {
+    t.status = false
   }
   return t
 }

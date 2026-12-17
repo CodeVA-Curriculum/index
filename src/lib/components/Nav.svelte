@@ -23,6 +23,11 @@
 
 <style lang='scss'>
   @use "$lib/styles/media-queries.scss";
+  @media print {
+    nav {
+      display: none;
+    }
+  }
   nav {
     flex-grow: 0;
     box-shadow: 0 0 10px rgba(0,0,0,0.2);

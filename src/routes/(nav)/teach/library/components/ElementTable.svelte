@@ -204,6 +204,7 @@
   }
   th.title {
     min-width: 400px;
+    font-size: 16pt;
   }
   td.tags {
     min-width: 100px;

@@ -1,4 +1,5 @@
 <script lang='ts'>
+  import LockedElementCTAModal from '$lib/components/LockedElementCTAModal.svelte'
   import { Project } from '$lib/components/guide/Project.svelte'
   import QuickTake from '$lib/components/guide/QuickTake.svelte'
   import DetailsIcons from '$lib/components/guide/DetailsIcons.svelte'
@@ -7,30 +8,32 @@
   import Video from '$lib/components/Video.svelte'
  import CodeAndImage from '$lib/components/guide/CodeAndImage.svelte'
  import CodeAndTerminal from '$lib/components/CodeAndTerminal.svelte'
-  let { obj, eltype=1 } = $props()
+  let { obj, eltype=1, user, session } = $props()
 </script>
 <div class='nodeview'>
-  <header>
-    {#if obj.db.video}
-    <div class='video-wrap'>
-      <Video id={obj.db.video} />
-    </div>
+    <header>
+      {#if obj.db.video && session}
+      <div class='video-wrap'>
+        <Video id={obj.db.video} />
+      </div>
+      {/if}
+      <div class='info'>
+        <h1>{obj.db.title}</h1>
+        <DetailsIcons eltype={obj instanceof Project ? 0 : 1} obj={obj} />
+        <p>{obj.db.long}</p>
+      </div>
+    </header>
+    {#if obj.db.quickTake && obj.db.quickTake.length > 0 && session}
+    <QuickTake boxed content={obj.db.quickTake} />
     {/if}
-    <div class='info'>
-      <h1>{obj.db.title}</h1>
-      <DetailsIcons eltype={obj instanceof Project ? 0 : 1} obj={obj} />
-      <p>{obj.db.long}</p>
-    </div>
-  </header>
-  {#if obj.db.quickTake && obj.db.quickTake.length > 0}
-  <QuickTake boxed content={obj.db.quickTake} />
-  {/if}
-  <hr>
-  <main>
-    <section>
-      {@html obj.db.content}
-    </section>
-  </main>
+    <hr>
+    <LockedElementCTAModal obj={obj.db} user={user} session={session}>
+    <main>
+      <section>
+        {@html obj.db.content}
+      </section>
+    </main>
+  </LockedElementCTAModal>
 </div>
 <style lang='scss'>
   main {

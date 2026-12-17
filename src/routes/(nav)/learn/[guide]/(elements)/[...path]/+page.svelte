@@ -14,7 +14,7 @@
 </script>
 <div class='element'>
   {#if data.project}
-  <ProjectView project={data.project} map={data.map} />
+  <ProjectView project={data.project} map={data.map} user={data.user} session={data.session} />
   {:else}
   <div class='container'>
     <NodeView obj={nodeObj} />
